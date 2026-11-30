@@ -235,16 +235,18 @@ class UnmixPixels:
 
         return presence_probabilities, water_prediction
                 
-    def filter_and_regress(self, plot, regressor_params):
+    def filter_and_regress(self, plot, regressor_params, presence_threshold = None):
         
+        if presence_threshold is None:
+            presence_threshold = self.presence_thresh
         class_predictions = {
             "train" : {},
             "test" : {}
         }
         
         # filter for present pixels by threshold
-        test_presence_mask = pd.DataFrame.from_dict(self.presence_probas["test"]).set_index(self.y_test.index) > self.presence_thresh
-        train_presence_mask = pd.DataFrame.from_dict(self.presence_probas["train"]).set_index(self.y_train.index) > self.presence_thresh
+        test_presence_mask = pd.DataFrame.from_dict(self.presence_probas["test"]).set_index(self.y_test.index) > presence_threshold
+        train_presence_mask = pd.DataFrame.from_dict(self.presence_probas["train"]).set_index(self.y_train.index) > presence_threshold
         
         if self.regressors is None: 
             self.regressors = {}
@@ -311,9 +313,10 @@ class UnmixPixels:
                 if k != k2:
                     std_FP.loc[k, k2] = single_class_predictions[k].loc[:, k2].std()
         # Calc the mean FP value plus 1 std and plus 2 std
-
+        mean_2std_FP = (mean_FP + 2*std_FP).astype(float).round(3)
         mean_std_FP = (mean_FP + std_FP).astype(float).round(3)
         mean_std_FP.loc["average", :] = mean_std_FP.mean(axis = 0)
+        mean_2std_FP.loc["average", :] = mean_2std_FP.mean(axis = 0)
         mean_FP.loc["average", :] = mean_FP.mean(axis = 0)
         std_FP.loc["average", :] = std_FP.mean(axis = 0)
 
@@ -330,7 +333,7 @@ class UnmixPixels:
                 else:
                     counts_FP.loc[k, k] = total_pixels_simmed[k]
 
-        return counts_FP, mean_FP, std_FP, mean_std_FP
+        return counts_FP, mean_FP, std_FP, mean_std_FP, mean_2std_FP
 
     def apply_sensitivity(self, predictions, sensitivity_thresholds, plot = False): 
         """ Apply chosen sensitivity thresholding to predictions to get rid of small magnitude false positives"""
@@ -731,4 +734,3 @@ class UnmixPixels:
             class_regressions = self.apply_sensitivity(class_regressions, sensitivity_thresholds)
                      
         return class_probas, new_pixels["water"], class_regressions
-    

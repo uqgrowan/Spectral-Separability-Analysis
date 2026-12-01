@@ -162,7 +162,9 @@ pvclust.py
 /plots
 /data
 /satellite_RSRs
+/outputs
 
 # Visualization outputs
 *.svg
 *.png
+

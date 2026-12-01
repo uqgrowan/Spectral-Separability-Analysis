@@ -163,3 +163,6 @@ pvclust.py
 /data
 /satellite_RSRs
 
+# Visualization outputs
+*.svg
+*.png

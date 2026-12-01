@@ -1,9 +1,10 @@
-# Speca: Spectral separability analysis
-Investigate the separability of targets' spectral reflectance profiles. Includes pre-processing, resampling, visualization, and required auxiliary functionalities.
+# Speca: SPECtral separability Analysis
+Investigate the separability of targets' spectral reflectance profiles for both pure spectra and simulated mixed pixels. Includes pre-processing, resampling, visualization, and required auxiliary functionalities for pure spectrum analysis. For mixed pixel analysis, includes randomized linear mixing, development of an image-applicable workflow for sub-pixel class cover estimation, investigation of workflow parameters, and model exporting to Google Earth Engine (GEE).
 
 ---
 
 ## Installation
+
 
 ### Prerequisites
 
@@ -19,16 +20,19 @@ pip install -r requirements.txt
 
 ---
 
-## 👌 Logic
+## 👌 Logic and Structure
+
 
 The repository contains the workflow to fully preprocess a labelled dataset and analyse spectral separability using Hierarchical Cluster Analysis, Spectral Angle classification and Random Forest classification.
 
-It is broken up into the sections below:
+It is broken up into the notebooks below:
 
-### 🏭 Preprocessing
+## 🏭 Preprocessing - `01.00_Prepare_data.ipynb`
 
 - Clean the data for missing values and mask bad sensor bands
-- Filter, sort, and normalize the cleaned data
+- Filter, sort, de-noise, normalize, resample the cleaned data
+
+##   Evaluate pure sample separability - `02.00_Spectral_separability.ipynb`
 
 ### 📈 Visualising
 
@@ -60,6 +64,40 @@ It is broken up into the sections below:
 - Plot the confusion matrix of the classification results, and the standard deviation of results across runs
 - Plot the samples using 2 or 3 components
 
+
+
+## Plot the results across sensors and thematic resolutions - `03.00_Plot_resampled_classifications.ipynb`
+
+- Plot the results of the separability analysis across sensors and groupings
+- plot the resampled average spectra across sensors and groupings
+
+## Simulate mixed data - `04.00_Simulate_mixed_pixels.ipynb`
+
+- Use the same spectral library to simulate n pixels with desired class definitions
+- Includes randomization of component count, component ID, fractional percent cover, contributing endmember, and water endmember
+- Includes optional simulation of single class (plus water) pixels
+- Requires water endmember library
+
+## Unmix pixels to estimate sub-pixel cover - `05.00_Unmixing.ipynb`
+
+- 2-stage unmixing procedure using random forest classifiers to assess class presence and then send present pixels to random forest regressor
+- post-regression correction implemented to account for model spectral specificity and known random forest limitations
+- Includes plotting throughout
+
+### Check unmixing procedure parametrization - `05.10_Unmixing_parametrization.ipynb`
+
+- Check effects of parameters chosen for use in the unmixing workflow
+- Thresholding at 0 and removal of curve fitting analogous to ablation
+
+### Plot overall results of unmixing - `05.20_Unmixing_overview_plotting.ipynb`
+
+- Optional: for use if evaluating multiple research design scenarios
+
+## Uploading locally trained models to GEE - `06.00_Upload_models_to_GEE.ipynb`
+
+- Converts the sk.learn models to gee formatting with `gee.ml` module
+- Uploads models to the designated GEE asset path
+
 ---
 
 ## Prerequisites 📰
@@ -81,7 +119,7 @@ For the most intuitive application of the script, three Jupyter notebooks are pr
 
 ### CLI
 
-Most functionality is contained in python scripts structured as classes. Command parsing has not yet been implemented.
+Most functionality is contained in python scripts structured as classes. Command parsing has not been implemented.
 
 ---
 

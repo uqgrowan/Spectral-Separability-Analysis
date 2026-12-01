@@ -2,7 +2,7 @@ import numpy as np
 import pandas as pd
 from sklearn.preprocessing import StandardScaler
 from sklearn.preprocessing import minmax_scale
-from . import tools as aux
+import auxiliary.tools as aux
 
 
 class PreprocessRefl:
